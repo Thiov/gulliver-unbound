@@ -1,8 +1,15 @@
-# Gulliver
+<p align="center"><img src="src/common/resources/assets/gulliver/icon.png" width="128" alt="Gulliver Unbound"></p>
+
+# Gulliver Unbound
 
 Shrink down to explore the world from an ant's-eye view, or grow into a world-crushing giant. Resize yourself and other entities anywhere from **0.125× to 8×** (configurable from 1/32× up to 32×), and everything scales to match: how far you reach, how hard you hit, how mobs react to you, how the world sounds, and how it *feels* when something enormous walks past.
 
-Inspired by UncleMion's classic Gulliver mod for 1.6.4; on CurseForge and Modrinth it's **Gulliver Unbound**. No scaling library is needed: on Fabric the only dependency is the Fabric API, on NeoForge and Forge there are none.
+<p align="center">
+  <img src="docs/images/01-giant.jpg" width="49%" alt="A giant player at a village, the houses at knee height">
+  <img src="docs/images/02-tiny.jpg" width="49%" alt="A tiny player among flowers, a chicken towering over them">
+</p>
+
+A modern take on UncleMion's classic Gulliver mod for Minecraft 1.6.4. No scaling library is needed: on Fabric the only dependency is the Fabric API, on NeoForge and Forge there are none.
 
 ## Downloads
 
@@ -16,7 +23,7 @@ Inspired by UncleMion's classic Gulliver mod for 1.6.4; on CurseForge and Modrin
 | 1.21.1    | ✓ | ✓ | ✓ |
 | 1.20.1    | ✓ | ✓ | ✓ |
 
-Download **Gulliver Unbound** from [CurseForge](https://www.curseforge.com/projects/1539752) or [Modrinth](https://modrinth.com/mod/gulliver-unbound), or get the jars from the [releases page](https://github.com/Thiov/gulliver-unbound/releases) and pick the one whose name matches your loader and Minecraft version, e.g. `gulliver-1.6.0+neoforge-26.3.jar`. Fabric needs the Fabric API; Mod Menu is optional (settings button). Install it on the server and on every client.
+Download **Gulliver Unbound** from [CurseForge](https://www.curseforge.com/projects/1539752) or [Modrinth](https://modrinth.com/mod/gulliver-unbound), or get the jars from the [releases page](https://github.com/Thiov/gulliver-unbound/releases) and pick the one whose name matches your loader and Minecraft version, e.g. `gulliver-1.7.0+neoforge-26.3.jar`. Fabric needs the Fabric API; Mod Menu is optional (settings button). Install it on the server and on every client.
 
 ## Features
 
