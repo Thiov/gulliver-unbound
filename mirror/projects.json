@@ -12,9 +12,9 @@
         "adventure"
       ],
       "license_id": "LicenseRef-All-Rights-Reserved",
-      "source_url": "https://github.com/Thiov/gulliver",
-      "issues_url": "https://github.com/Thiov/gulliver/issues",
-      "body_from": "Thiov/gulliver",
+      "source_url": "https://github.com/Thiov/gulliver-unbound",
+      "issues_url": "https://github.com/Thiov/gulliver-unbound/issues",
+      "body_from": "Thiov/gulliver-unbound",
       "exclude": [
         "^gulliver-0\\.",
         "^gulliver-1\\.0\\.0\\.jar$"

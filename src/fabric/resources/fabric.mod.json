@@ -7,8 +7,8 @@
   "icon": "assets/gulliver/icon.png",
   "authors": ["Thiov"],
   "contact": {
-    "sources": "https://github.com/Thiov/gulliver",
-    "issues": "https://github.com/Thiov/gulliver/issues"
+    "sources": "https://github.com/Thiov/gulliver-unbound",
+    "issues": "https://github.com/Thiov/gulliver-unbound/issues"
   },
   "license": "All-Rights-Reserved",
   "environment": "*",

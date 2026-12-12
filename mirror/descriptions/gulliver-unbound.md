@@ -34,4 +34,4 @@ Settings are in-game (Mods → Gulliver) and in `config/gulliver.json`.
 
 Inspired by UncleMion's classic Gulliver mod for 1.6.4.
 
-[Source](https://github.com/Thiov/gulliver) · [Issues](https://github.com/Thiov/gulliver/issues)
+[Source](https://github.com/Thiov/gulliver-unbound) · [Issues](https://github.com/Thiov/gulliver-unbound/issues)

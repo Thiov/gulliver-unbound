@@ -27,7 +27,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-UA = "Thiov/gulliver release script (github.com/Thiov/gulliver)"
+UA = "Thiov/gulliver-unbound release script (github.com/Thiov/gulliver-unbound)"
 CF_API = "https://minecraft.curseforge.com/api"
 MR_API = "https://api.modrinth.com/v2"
 MR_API_V3 = "https://api.modrinth.com/v3"
