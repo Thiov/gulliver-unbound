@@ -1,10 +1,12 @@
 package gulliver.mixin.client;
 
+import gulliver.client.PickBoost;
 import gulliver.common.ShoulderHelper;
 import gulliver.network.Payloads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import gulliver.access.IGulliverShoulderInternal;
@@ -20,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * like eating food; the server sets down what can't be eaten). Vanilla
  * sends no use packet for an empty hand aimed at the air, so the use-item
  * events never see this click.
+ *
+ * A sneaking click with a free hand on a plant goes to the small creature
+ * standing in it, when there is one to pick up.
  */
 @Mixin(Minecraft.class)
 public abstract class MixinMinecraftUseSetDown {
@@ -50,5 +55,12 @@ public abstract class MixinMinecraftUseSetDown {
             }
             ci.cancel();
         }
+    }
+
+    @Inject(method = "startUseItem", at = @At("HEAD"))
+    private void gulliver$pickUpFromPlants(CallbackInfo ci) {
+        if (player == null || hitResult == null) return;
+        Entity target = ShoulderHelper.carryableBehindPlant(player, hitResult, PickBoost::clickRadius);
+        if (target != null) hitResult = new EntityHitResult(target, target.getBoundingBox().getCenter());
     }
 }

@@ -35,6 +35,17 @@ public final class PickBoost {
         active = false;
     }
 
+    /** The boosted pick radius outside a crosshair pick (a click looking past a plant). */
+    public static float clickRadius(Entity target) {
+        boolean before = active;
+        active = true;
+        try {
+            return radius(target, target.getPickRadius());
+        } finally {
+            active = before;
+        }
+    }
+
     /** Pick radius for a target, given the vanilla one (what getPickRadius returned). */
     public static float radius(Entity target, float vanilla) {
         if (!active) return vanilla;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1
+
+### Fixed
+
+- **Picking up small animals in grass**: a giant couldn't pick up a fox, cat or other small animal standing in short grass, flowers or crops, because the plant is taller than the animal and caught the click from above. Sneak + use with a free hand now reaches the animal behind a plant you can walk through. Walls and other solid blocks still stop the click, and without an animal there the plant is clicked as before.
+
 ## 1.7.0
 
 ### For other mods

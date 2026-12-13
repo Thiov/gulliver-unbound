@@ -27,7 +27,8 @@ minecraft {
         register('client') {
             // GLFW on macOS must own the first thread.
             if (System.getProperty('os.name').toLowerCase().contains('mac')) jvmArgs '-XstartOnFirstThread'
-            if (project.hasProperty('selftest')) args '--quickPlaySingleplayer', 'selftest'
+            // Not --quickPlaySingleplayer: Forge 1.21.1 opens that world before its event bus starts (ClientSelfTest).
+            if (project.hasProperty('selftest')) jvmArgs '-Dgulliver.selftest.openWorld=true'
         }
         register('server') {
             args '--nogui'

@@ -492,6 +492,15 @@ public final class ShoulderHelper {
             return toggleHandShoulder(player);
         }
         if (!handFree(player)) return false;
+        Entity targeted = aimedCarryable(player, c -> 0.0D);
+        return targeted != null && pickUp(player, targeted);
+    }
+
+    /**
+     * The carryable creature under the crosshair, nearest first: plants and other blocks without a
+     * collision box don't hide it, walls do. The margin is extra room around a creature's box.
+     */
+    private static Entity aimedCarryable(Player player, java.util.function.ToDoubleFunction<Entity> margin) {
         double reach = GulliverEnvoy.entityReach(player);
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
@@ -504,8 +513,8 @@ public final class ShoulderHelper {
         AABB scan = player.getBoundingBox().expandTowards(look.scale(reach)).inflate(1.0D);
         for (Entity candidate : player.level().getEntities(player, scan)) {
             if (!canCarry(player, candidate)) continue;
-            AABB cb = candidate.getBoundingBox().inflate(Math.max(0.1D, candidate.getBbWidth() * 0.3D));
-            java.util.Optional<Vec3> hit = cb.clip(eye, end);
+            double room = Math.max(margin.applyAsDouble(candidate), Math.max(0.1D, candidate.getBbWidth() * 0.3D));
+            java.util.Optional<Vec3> hit = candidate.getBoundingBox().inflate(room).clip(eye, end);
             if (hit.isEmpty()) continue;
             double dsq = eye.distanceToSqr(hit.get());
             if (dsq < bestDistSq) {
@@ -513,7 +522,27 @@ public final class ShoulderHelper {
                 targeted = candidate;
             }
         }
-        return targeted != null && pickUp(player, targeted);
+        return targeted;
+    }
+
+    /**
+     * The creature a sneak + use click with a free hand means when the crosshair is on a plant: a small
+     * animal in short grass is lower than the grass's outline, so from above the grass always won the
+     * click. Null when the click isn't a pick-up, or the block isn't a plant you can walk through.
+     */
+    public static Entity carryableBehindPlant(Player player, HitResult aimed,
+                                              java.util.function.ToDoubleFunction<Entity> margin) {
+        if (!(aimed instanceof net.minecraft.world.phys.BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;
+        if (player.isSpectator() || !player.isShiftKeyDown() || !handFree(player) || handOccupied(player)) return null;
+        var state = player.level().getBlockState(hit.getBlockPos());
+        //#if MC >= 1.21.5
+        boolean plant = state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock;
+        //#else
+        //$$ boolean plant = state.getBlock() instanceof net.minecraft.world.level.block.BushBlock;
+        //#endif
+        if (!plant && !state.canBeReplaced()) return null;
+        if (!state.getCollisionShape(player.level(), hit.getBlockPos()).isEmpty()) return null;
+        return aimedCarryable(player, margin);
     }
 
     /** Drop everything carried (hand + both shoulders). */

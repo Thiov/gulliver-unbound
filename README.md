@@ -23,7 +23,7 @@ A modern take on UncleMion's classic Gulliver mod for Minecraft 1.6.4. No scalin
 | 1.21.1    | ✓ | ✓ | ✓ |
 | 1.20.1    | ✓ | ✓ | ✓ |
 
-Download **Gulliver Unbound** from [CurseForge](https://www.curseforge.com/projects/1539752) or [Modrinth](https://modrinth.com/mod/gulliver-unbound), or get the jars from the [releases page](https://github.com/Thiov/gulliver-unbound/releases) and pick the one whose name matches your loader and Minecraft version, e.g. `gulliver-1.7.0+neoforge-26.3.jar`. Fabric needs the Fabric API; Mod Menu is optional (settings button). Install it on the server and on every client.
+Download **Gulliver Unbound** from [CurseForge](https://www.curseforge.com/projects/1539752) or [Modrinth](https://modrinth.com/mod/gulliver-unbound), or get the jars from the [releases page](https://github.com/Thiov/gulliver-unbound/releases) and pick the one whose name matches your loader and Minecraft version, e.g. `gulliver-1.7.1+neoforge-26.3.jar`. Fabric needs the Fabric API; Mod Menu is optional (settings button). Install it on the server and on every client.
 
 ## Features
 

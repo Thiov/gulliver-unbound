@@ -20,6 +20,7 @@ public final class ClientSelfTest {
     private ClientSelfTest() {}
 
     private static int ticksInWorld;
+    private static boolean worldOpened;
     private static final List<String> FAILURES = new ArrayList<>();
 
     private static int ticksTotal;
@@ -100,6 +101,17 @@ public final class ClientSelfTest {
             mc.stop();
             return;
         }
+        //#if MC < 1.21.10
+        //$$ // Forge 1.21.1 opens a quick-play world before its event bus starts (no commands, no loot modifiers):
+        //$$ // its run has no quick play and the world is opened from the title screen, as a player does.
+        //$$ if (mc.player == null && !worldOpened && Boolean.getBoolean("gulliver.selftest.openWorld")
+        //$$         && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
+        //$$     worldOpened = true;
+        //#if MC >= 1.20.5
+        //$$     mc.createWorldOpenFlows().openWorld("selftest", () -> { });
+        //#endif
+        //$$ }
+        //#endif
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null) return;
         // Tours film a world already set up: no starter size picker in the way.
@@ -134,6 +146,11 @@ public final class ClientSelfTest {
             }
             return;
         }
+        // A client catching up runs several ticks in one frame: give the server up to 5 s of real time for the click.
+        if (ticksInWorld == 208 && !p.getMainHandItem().isEmpty()
+                && System.nanoTime() - foxClickNanos < 5_000_000_000L) return;
+        if (ticksInWorld == 215 && !gulliver.common.ShoulderHelper.handOccupied(p)
+                && System.nanoTime() - foxClickNanos < 5_000_000_000L) return;
         ticksInWorld++;
         if (ticksInWorld > 262 && ticksInWorld < 285) grapplePeakY = Math.max(grapplePeakY, p.getY());
         // Opt-in: a "selftest-screenshots" file in the run folder saves each settings tab.
@@ -195,6 +212,32 @@ public final class ClientSelfTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
             case 180 -> resizeOnServer(mc, 4.0F);
+            // A normal fox in short grass, seen from above by a 4x player: sneak + use picks it up past the grass.
+            case 192 -> setUpFoxInGrass(mc);
+            case 203 -> {
+                mc.options.keyShift.setDown(true);
+                aimAtFox(mc);
+                freeHand(mc);
+            }
+            case 209 -> {
+                check(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                                && mc.level.getBlockState(hit.getBlockPos()).is(shortGrass()),
+                        "the crosshair is on the short grass the fox stands in");
+                var behind = gulliver.common.ShoulderHelper.carryableBehindPlant(p, mc.hitResult, PickBoost::clickRadius);
+                check(behind != null, "the fox is found behind the grass it stands in");
+                if (behind == null) explainFox(mc);
+                net.minecraft.client.KeyMapping.click(mc.options.keyUse.getDefaultKey());
+                foxClickNanos = System.nanoTime();
+            }
+            case 216 -> {
+                check(gulliver.common.ShoulderHelper.handOccupied(p),
+                        "sneak + use on short grass picks up the fox standing in it (after "
+                                + (System.nanoTime() - foxClickNanos) / 1_000_000L + " ms)");
+                if (!gulliver.common.ShoulderHelper.handOccupied(p)) explainFox(mc);
+                mc.options.keyShift.setDown(false);
+                clearFox(mc);
+            }
             case 220 -> {
                 check(Math.abs(((IResizeableEntity) p).getSizeMultiplier() - 4.0F) < 1.0E-3F,
                         "local player grew to 4 (got " + ((IResizeableEntity) p).getSizeMultiplier() + ")");
@@ -293,6 +336,95 @@ public final class ClientSelfTest {
             }
             default -> { }
         }
+    }
+
+    private static net.minecraft.core.BlockPos foxCell;
+    private static long foxClickNanos;
+
+    private static net.minecraft.world.level.block.Block shortGrass() {
+        //#if MC >= 1.20.3
+        return net.minecraft.world.level.block.Blocks.SHORT_GRASS;
+        //#else
+        //$$ return net.minecraft.world.level.block.Blocks.GRASS;
+        //#endif
+    }
+
+    private static void setUpFoxInGrass(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (server == null) return;
+        java.util.UUID id = mc.player.getUUID();
+        net.minecraft.core.BlockPos cell = mc.player.blockPosition().east(3);
+        foxCell = cell;
+        server.execute(() -> {
+            var sp = server.getPlayerList().getPlayer(id);
+            if (sp == null) return;
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            var level = (net.minecraft.server.level.ServerLevel) sp.level();
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy < 9; dy++) {
+                level.setBlockAndUpdate(cell.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+            level.setBlockAndUpdate(cell.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(cell, shortGrass().defaultBlockState());
+            SelfTest.runCommand(level, "summon minecraft:fox " + (cell.getX() + 0.5D) + " " + cell.getY() + " "
+                    + (cell.getZ() + 0.5D) + " {NoAI:1b,Silent:1b}");
+        });
+    }
+
+    /** Growing to 4x bursts blocks, and a dirt block picked up from them fills the hand: no pick-up then. */
+    private static void freeHand(Minecraft mc) {
+        foxClickNanos = System.nanoTime();
+        var server = mc.getSingleplayerServer();
+        if (server == null) return;
+        server.execute(() -> {
+            SelfTest.runCommand(server.overworld(), "kill @e[type=minecraft:item]");
+            SelfTest.runCommand(server.overworld(), "clear @a");
+        });
+    }
+
+    private static void aimAtFox(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        // The middle of the grass's top face: the click's ray meets the outline there, and the fox just below it.
+        var grass = mc.level.getBlockState(foxCell).getShape(mc.level, foxCell);
+        if (grass.isEmpty()) return;
+        var top = grass.bounds().move(foxCell);
+        var to = new net.minecraft.world.phys.Vec3((top.minX + top.maxX) / 2.0D, top.maxY, (top.minZ + top.maxZ) / 2.0D)
+                .subtract(p.getEyePosition());
+        p.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+        p.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z))));
+    }
+
+    /** What both sides see when the fox wasn't picked up. */
+    private static void explainFox(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        var near = new net.minecraft.world.phys.AABB(foxCell).inflate(4.0D);
+        Gulliver.LOGGER.info("selftest fox client: screen {} aimed {} at {} behind {} sneak {} hand {} pos {} look {}/{} near {}",
+                mc.gui.screen(), mc.hitResult == null ? null : mc.hitResult.getType(),
+                mc.hitResult == null ? null : mc.hitResult.getLocation(),
+                gulliver.common.ShoulderHelper.carryableBehindPlant(p, mc.hitResult, PickBoost::clickRadius),
+                p.isShiftKeyDown(), p.getMainHandItem(), p.position(), p.getYRot(), p.getXRot(), p.level().getEntities(p, near));
+        var server = mc.getSingleplayerServer();
+        if (server == null) return;
+        java.util.UUID id = p.getUUID();
+        server.execute(() -> {
+            var sp = server.getPlayerList().getPlayer(id);
+            if (sp == null) return;
+            for (var e : sp.level().getEntities(sp, near)) {
+                Gulliver.LOGGER.info("selftest fox server: {} box {} carryable {} sneak {} hand {} pos {}", e, e.getBoundingBox(),
+                        gulliver.common.ShoulderHelper.canCarry(sp, e), sp.isShiftKeyDown(), sp.getMainHandItem(), sp.position());
+            }
+        });
+    }
+
+    private static void clearFox(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (server == null) return;
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            var sp = server.getPlayerList().getPlayer(id);
+            if (sp == null) return;
+            gulliver.common.ShoulderHelper.drop(sp);
+            SelfTest.runCommand((net.minecraft.server.level.ServerLevel) sp.level(), "kill @e[type=minecraft:fox]");
+        });
     }
 
     private static void screenshot(Minecraft mc) {
